@@ -1,10 +1,10 @@
 // Google de mentira, só com o que a Ponte.gs usa, para rodar o código verdadeiro dela no Chrome.
-var P={CHAVE_APP:'a'.repeat(40),CHAVE_CLAUDE:'c'.repeat(40)},PL=[],EV=[],GAT=[],nE=0;
+var P={},PL=null,EV=[],GAT=[],AG=0,nE=0;
 var PropertiesService={getScriptProperties:()=>({getProperty:k=>P[k]??null,setProperty:(k,v)=>{P[k]=v}})};
 var ContentService={MimeType:{JSON:1},createTextOutput:t=>({setMimeType:()=>t})},LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};
-var Utilities={formatDate:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+var Utilities={DigestAlgorithm:{SHA_256:1},computeDigest:(a,k)=>[...k].map(c=>c.charCodeAt(0)-128),formatDate:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 var folha={getRange:(l,c,n,m)=>typeof l==='string'?{setNumberFormat(){}}:{getValues:()=>PL.slice(l-1,l-1+n).map(x=>[...x]),setValues:v=>v.forEach((x,i)=>PL[l-1+i]=[...x])},appendRow:v=>PL.push([...v]),setFrozenRows(){},getLastRow:()=>PL.length,deleteRow:n=>PL.splice(n-1,1)};
-var SpreadsheetApp={create:()=>({getSheets:()=>[folha],getId:()=>'pl'}),openById:()=>({getSheets:()=>[folha]})};
-var mk=(t,i,f,o,dia)=>{const e={t,i,f,o,dia,id:'e'+(++nE),av:[],tag:{},getId(){return this.id},deleteEvent(){const k=EV.indexOf(e);if(k<0)throw Error('ja apagado');EV.splice(k,1)},removeAllReminders(){this.av=[]},addPopupReminder(m){if(m<5)throw Error('minimo 5');this.av.push(m)},getTag(k){return this.tag[k]??null},setTag(k,v){this.tag[k]=v}};EV.push(e);return e};
-var ag={getId:()=>'ag',getEventById:i=>EV.find(e=>e.id===i)||null,createEvent:(t,i,f,o)=>{if(f<=i)throw Error('fim antes');return mk(t,i,f,o)},createAllDayEvent:(t,d,o)=>mk(t,d,null,o,true),getEventsForDay:d=>EV.filter(e=>e.i.toDateString()===d.toDateString())};
-var CalendarApp={getCalendarById:i=>i==='ag'?ag:null,createCalendar:()=>ag},ScriptApp={getProjectTriggers:()=>GAT,deleteTrigger:t=>GAT.splice(GAT.indexOf(t),1),newTrigger:f=>({timeBased:()=>({everyDays:()=>({atHour:()=>({create:()=>GAT.push({getHandlerFunction:()=>f})})})})})};
+var SpreadsheetApp={getActiveSpreadsheet:()=>({getSheetByName:()=>PL&&folha,insertSheet:()=>{PL=[];return folha}})};
+var vale=e=>{const s=e.start,f=e.end;if(!(s.date?s.date<f.date:s.dateTime<f.dateTime&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:00$/.test(f.dateTime)))throw Error('Invalid time range');return JSON.parse(JSON.stringify(e))},onde=i=>{const k=EV.findIndex(e=>e.id===i);if(k<0)throw Error('Not Found');return k};
+var Calendar={Calendars:{insert:()=>{AG++;return{id:'ag'}}},Events:{insert:(e,a)=>{const x={...vale(e),id:'e'+(++nE)};EV.push(x);return x},update:(e,a,i)=>{EV[onde(i)]={...vale(e),id:i}},remove:(a,i)=>{EV.splice(onde(i),1)}}};
+var ScriptApp={getProjectTriggers:()=>[...GAT],deleteTrigger:t=>GAT.splice(GAT.indexOf(t),1),newTrigger:f=>({timeBased:()=>({everyDays:()=>({atHour:()=>({create:()=>GAT.push({getHandlerFunction:()=>f})})})})})};
