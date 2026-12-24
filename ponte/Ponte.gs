@@ -1,10 +1,11 @@
 /**
+ * textos são as transcrições das reuniões, em partes, porque uma célula tem limite de tamanho.
  * Planner: guarda tarefas, reuniões, relatórios, dicionário e memorial na planilha em que este script mora
  * e leva as datas para uma agenda própria, "Planner", no Google Agenda. Pede ao Google só o mínimo:
  * esta planilha e as agendas criadas por este script. Não enxerga as outras agendas nem o resto do Drive.
  * Aqui fica só o resumo SHA-256 das duas chaves (app e Claude); as chaves mesmo nunca passam por este arquivo.
  */
-var COL = ['tarefas', 'reunioes', 'entregas', 'dicionario', 'memorial'];
+var COL = ['tarefas', 'reunioes', 'entregas', 'dicionario', 'memorial', 'textos'];
 var CHAVES = ['RESUMO_APP', 'RESUMO_CLAUDE'];
 var NOME = 'Planner', FUSO = 'America/Sao_Paulo';
 function props_() { return PropertiesService.getScriptProperties(); }
@@ -94,7 +95,7 @@ function marca_(c, d, fora) {
   var reu = c === 'reunioes', hora = /^\d\d:\d\d$/.test(d.hora || '') ? d.hora : '', fim = '';
   if (hora) { fim = reu && /^\d\d:\d\d$/.test(d.fim || '') && d.fim > hora ? d.fim : somaMin_(hora, Number(d.duracao) || (reu ? 60 : 30)); }
   var desc = [d.detalhe, d.com && 'Com: ' + d.com, d.quem && 'Quem: ' + d.quem, d.pauta && d.pauta.length && 'Pauta:\n- ' + d.pauta.join('\n- ')].filter(Boolean).join('\n\n');
-  var e = evento_(String(d.titulo || 'Sem título'), d.data, hora, fim, desc, d.local, !hora ? [] : reu ? [30, 5] : [15]);
+  var e = evento_(String(d.titulo || 'Sem título'), d.data, hora, fim, desc, d.local, hora ? [5] : []);
   if (d.agenda) { try { Calendar.Events.update(e, agenda_(), d.agenda); return; } catch (err) { if (!/not ?found|deleted|404|410/i.test(String(err))) throw err; } }
   d.agenda = Calendar.Events.insert(e, agenda_()).id;
 }
