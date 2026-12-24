@@ -8,7 +8,7 @@ sv=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Q,directory
 def ok(t,c,x=""):
     global erros;print(("OK   " if c else "ERRO ")+t,"" if c else str(x)[:300]);erros+=not c
 with sync_playwright() as pw:
-    b=pw.chromium.launch(channel="chrome");c=b.new_context(viewport={"width":393,"height":851},device_scale_factor=2,locale="pt-BR",has_touch=True,is_mobile=True);c.set_default_timeout(5000);c.add_init_script("if(window.PublicKeyCredential)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable=async()=>false")
+    b=pw.chromium.launch(channel="chrome");c=b.new_context(user_agent="Mozilla/5.0 (Linux; Android 14; POCO F3) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36",viewport={"width":393,"height":851},device_scale_factor=2,locale="pt-BR",has_touch=True,is_mobile=True);c.set_default_timeout(5000);c.add_init_script("if(window.PublicKeyCredential)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable=async()=>false")
     p=c.new_page();js=[];p.on("pageerror",lambda e:js.append(str(e)));cd=c.new_cdp_session(p);w=lambda n=400:p.wait_for_timeout(n);E=p.evaluate;aberto=lambda:E("document.getElementById('fi').open");T=lambda s:p.locator(s).inner_text()
     dedo=lambda t,*xy:cd.send("Input.dispatchTouchEvent",{"type":t,"touchPoints":[{"x":xy[0],"y":xy[1]}] if xy else []})
     def puxa(x0,y0,x1,y1,seg=0,n=12,passo=12):
