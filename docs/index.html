@@ -65,9 +65,11 @@ ul{margin:4px 0;padding-left:18px}li::marker{color:var(--v)}
 .ln{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.ln .f{flex:1}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.g2 .g{grid-column:1/-1}
 #av{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--p2);border:1px solid var(--vf);border-radius:10px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);min-height:48px}
 #av[hidden]{display:none}#av button{min-height:44px;padding:0 10px;color:var(--v);font-weight:600}
+#trava{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;animation:none;background:var(--bg)}#trava::backdrop{background:var(--bg)}#trava[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:24px}#trava svg{width:92px;fill:none;stroke:var(--v);stroke-width:1.1;stroke-linecap:round;filter:drop-shadow(0 0 22px var(--vf));margin-bottom:14px}#trava p{max-width:30ch;min-height:21px}#trb{min-width:220px;margin-top:18px}#trl{min-height:44px;padding:0 12px}
 #exm{background:var(--vf);padding:0 18px;font-size:14px;display:flex;justify-content:space-between;align-items:center}#exm button{min-height:44px;font-weight:600}#exm[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
+<dialog id="trava" aria-labelledby="trt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5a7.5 7.5 0 0 1 13 0M4 13c0-1 .1-1.8.4-2.6M8 20c-.8-1.700-1.200-3.600-1.200-6a5.200 5.200 0 0 1 10.400 0c0 1.500 0 2.600.4 3.800M12 14c0 3 .4 4.800 1.400 6.500M9.600 14a2.400 2.400 0 0 1 4.800 0c0 2.700.4 4 1.200 5.600"/></svg><h1 id="trt">Planner</h1><p class="m" id="trx"></p><button class="bt f" id="trb"></button><p class="al" id="tre" role="alert"></p><button class="m" id="trl" hidden>Não consigo entrar</button></dialog>
 <div id="exm" hidden><span>Exemplos inventados</span><button id="sai">Sair</button></div>
 <header><div><h1 id="tit">Planner</h1><p class="m" id="sub"></p></div><button id="novo" aria-label="Nova tarefa ou evento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
 <main id="tela">

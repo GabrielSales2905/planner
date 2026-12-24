@@ -113,6 +113,31 @@ addEventListener('hashchange',()=>vai(location.hash.slice(1)));setInterval(()=>{
 /* O link de acesso traz o endereço e a chave depois do #. Ficam só neste aparelho e saem da barra. */
 {const h=new URLSearchParams(location.hash.slice(1));if(/^https:\/\/script\.google\.com\//.test(h.get('u')||'')&&h.get('k')){guarda('u',h.get('u'));guarda('k',h.get('k'));guarda('rev','');history.replaceState(null,'',location.pathname)}}
 {const d=le('dados');fila=le('fila',[]);if(d){for(const c of COL)real[c]=d[c]||[];rev=le('rev','');carga='ok'}if(!le('u',''))carga='link'}
-vai(location.hash.slice(1));manda();setInterval(()=>{if(!document.hidden)manda()},20000);addEventListener('online',manda);document.addEventListener('visibilitychange',()=>{if(!document.hidden){pinta();manda()}});
+vai(location.hash.slice(1));manda();setInterval(()=>{if(!document.hidden)manda()},20000);addEventListener('online',manda);
+
+/* ---------- trava: quem confere a digital é o Android; o app só recebe "confirmado" ou não ---------- */
+const FORA=10*60000,sorte=n=>crypto.getRandomValues(new Uint8Array(n)),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),de64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let presa=true,pedindo=false;const ses=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem('pl_'+k);sessionStorage.setItem('pl_'+k,v)}catch(e){return null}};
+/* Diálogo modal: fica acima de tudo, inclusive de um formulário aberto, e trava o que está atrás. */
+const cobre=v=>{const t=$('trava');if(v&&!t.open)t.showModal();if(!v&&t.open)t.close()};$('trava').addEventListener('cancel',e=>e.preventDefault());$('trava').addEventListener('close',()=>{if(presa)cobre(true)});
+function solta(){presa=false;ses('visto',Date.now());cobre(false);$('tre').textContent=''}
+function tela(cria){$('trx').textContent=cria?'Proteja o app com a digital ou o PIN deste aparelho.':'Confirme com a digital ou o PIN.';$('trb').textContent=cria?'Ativar a digital':'Entrar';$('trl').hidden=cria;cobre(true)}
+async function pede(){if(pedindo)return;pedindo=true;$('tre').textContent='';const t=le('trava');
+ try{if(t){const c=await navigator.credentials.get({publicKey:{challenge:sorte(32),userVerification:'required',timeout:60000,allowCredentials:[{type:'public-key',id:de64(t),transports:['internal']}]}});if(!(new Uint8Array(c.response.authenticatorData)[32]&4))throw 0}
+  else{const c=await navigator.credentials.create({publicKey:{challenge:sorte(32),rp:{name:'Planner'},user:{id:sorte(16),name:'Planner',displayName:'Planner'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],timeout:60000,authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'}}});guarda('trava',b64(c.rawId))}
+  solta()}catch(e){$('tre').textContent=t?'Não confirmou. Toque em Entrar para tentar de novo.':'A digital não foi ativada. Tente de novo.'}pedindo=false}
+async function tranca(){const t=le('trava'),v=+ses('visto')||0;if(t&&Date.now()-v<FORA){solta();return}presa=true;
+ if(t){tela(false);if(!document.hidden)pede();return}
+ const tem=window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false);tem?tela(true):solta()}
+$('trb').onclick=pede;let certeza=false;
+$('trl').onclick=()=>{if(!certeza){certeza=true;$('tre').textContent='Isso apaga o acesso só deste aparelho. Os seus dados continuam no Google, e você vai precisar do link de novo.';$('trl').textContent='Apagar o acesso daqui';return}for(const k of Object.keys(localStorage))if(k.startsWith('pl_'))localStorage.removeItem(k);location.reload()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!presa){ses('visto',Date.now());if(le('trava'))cobre(true)}return}
+ if(!pedindo&&(presa||le('trava')))presa?(le('trava')&&pede()):tranca();pinta();manda();versao()});
+setInterval(()=>{if(!document.hidden&&!presa)ses('visto',Date.now())},30000);tranca();
+
+/* ---------- versão nova entra sozinha ---------- */
+const VERSAO=2;
+async function versao(){try{const n=+(await(await fetch('versao.txt?t='+Date.now(),{cache:'no-store'})).text());if(n>VERSAO&&+ses('tentou')!==n&&!form&&!$('fi').open){ses('tentou',n);location.reload()}}catch(e){}}
+setInterval(versao,5*60000);
 if('serviceWorker'in navigator&&location.protocol==='https:'){let v=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js');navigator.serviceWorker.addEventListener('controllerchange',()=>{if(v&&!form)location.reload();v=true})}
 }
