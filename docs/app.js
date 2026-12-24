@@ -108,7 +108,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if('edita'in d)edita(...aberta.split('/'));else if(d.tp)edita(d.tp);else if('salva'in d)salvaForm();else if('tira'in d)tira();else if('volta'in d){if(form.id)abre(form.c+'/'+form.id);else $('fi').close()}else if('copia'in d)copia(b)});
 $('fi').addEventListener('close',()=>{aberta=null;form=null;$('fic').innerHTML=''});$('fi').addEventListener('click',e=>{if(e.target===$('fi')&&!form)$('fi').close()});
 $('avb').onclick=()=>{$('av').hidden=true;const f=desf;desf=null;f?.()};$('sai').onclick=()=>exemplo(false);$('novo').onclick=()=>edita('tarefas');$('busca').oninput=consulta;
-addEventListener('hashchange',()=>vai(location.hash.slice(1)));setInterval(()=>{if(!document.hidden&&aba==='agenda'&&!$('fi').open)pinta();estado()},60000);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(new URLSearchParams(h).get('k'))location.reload();else vai(h)});setInterval(()=>{if(!document.hidden&&aba==='agenda'&&!$('fi').open)pinta();estado()},60000);
 
 /* O link de acesso traz o endereço e a chave depois do #. Ficam só neste aparelho e saem da barra. */
 {const h=new URLSearchParams(location.hash.slice(1));if(/^https:\/\/script\.google\.com\//.test(h.get('u')||'')&&h.get('k')){guarda('u',h.get('u'));guarda('k',h.get('k'));guarda('rev','');history.replaceState(null,'',location.pathname)}}
@@ -136,7 +136,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!presa)
 setInterval(()=>{if(!document.hidden&&!presa)ses('visto',Date.now())},30000);tranca();
 
 /* ---------- versão nova entra sozinha ---------- */
-const VERSAO=2;
+const VERSAO=3;
 async function versao(){try{const n=+(await(await fetch('versao.txt?t='+Date.now(),{cache:'no-store'})).text());if(n>VERSAO&&+ses('tentou')!==n&&!form&&!$('fi').open){ses('tentou',n);location.reload()}}catch(e){}}
 setInterval(versao,5*60000);
 if('serviceWorker'in navigator&&location.protocol==='https:'){let v=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js');navigator.serviceWorker.addEventListener('controllerchange',()=>{if(v&&!form)location.reload();v=true})}
